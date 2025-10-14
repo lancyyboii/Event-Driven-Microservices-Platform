@@ -1,0 +1,201 @@
+{
+  "type": "record",
+  "name": "ProductEvent",
+  "namespace": "com.ecommerce.events.product",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for the event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "ProductEventType",
+        "symbols": [
+          "PRODUCT_CREATED",
+          "PRODUCT_UPDATED",
+          "PRODUCT_DELETED",
+          "PRODUCT_ACTIVATED",
+          "PRODUCT_DEACTIVATED",
+          "PRODUCT_PRICE_CHANGED",
+          "PRODUCT_INVENTORY_UPDATED",
+          "PRODUCT_VIEWED",
+          "PRODUCT_PURCHASED",
+          "INVENTORY_RESERVED",
+          "INVENTORY_RELEASED",
+          "INVENTORY_RESTOCKED"
+        ]
+      },
+      "doc": "Type of product event"
+    },
+    {
+      "name": "aggregateId",
+      "type": "string",
+      "doc": "Product ID that this event relates to"
+    },
+    {
+      "name": "aggregateVersion",
+      "type": "long",
+      "doc": "Version of the product aggregate"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "When the event occurred"
+    },
+    {
+      "name": "correlationId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Correlation ID for tracing related events"
+    },
+    {
+      "name": "causationId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "ID of the event that caused this event"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "EventMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "doc": "Service that generated the event"
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "doc": "Schema version"
+          },
+          {
+            "name": "traceId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Distributed tracing ID"
+          },
+          {
+            "name": "spanId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Distributed tracing span ID"
+          }
+        ]
+      },
+      "doc": "Event metadata"
+    },
+    {
+      "name": "data",
+      "type": {
+        "type": "record",
+        "name": "ProductEventData",
+        "fields": [
+          {
+            "name": "productId",
+            "type": "string",
+            "doc": "Product identifier"
+          },
+          {
+            "name": "sku",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Product SKU"
+          },
+          {
+            "name": "name",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Product name"
+          },
+          {
+            "name": "description",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Product description"
+          },
+          {
+            "name": "price",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Product price"
+          },
+          {
+            "name": "currency",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Currency code"
+          },
+          {
+            "name": "category",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Product category"
+          },
+          {
+            "name": "isActive",
+            "type": ["null", "boolean"],
+            "default": null,
+            "doc": "Whether product is active"
+          },
+          {
+            "name": "inventory",
+            "type": ["null", {
+              "type": "record",
+              "name": "InventoryData",
+              "fields": [
+                {
+                  "name": "quantity",
+                  "type": "int",
+                  "doc": "Available quantity"
+                },
+                {
+                  "name": "reservedQuantity",
+                  "type": "int",
+                  "doc": "Reserved quantity"
+                },
+                {
+                  "name": "reorderLevel",
+                  "type": "int",
+                  "doc": "Reorder level"
+                }
+              ]
+            }],
+            "default": null,
+            "doc": "Inventory information"
+          },
+          {
+            "name": "userId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "User ID for view/purchase events"
+          },
+          {
+            "name": "quantity",
+            "type": ["null", "int"],
+            "default": null,
+            "doc": "Quantity for purchase/inventory events"
+          },
+          {
+            "name": "previousPrice",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Previous price for price change events"
+          },
+          {
+            "name": "previousQuantity",
+            "type": ["null", "int"],
+            "default": null,
+            "doc": "Previous quantity for inventory events"
+          }
+        ]
+      },
+      "doc": "Event-specific data"
+    }
+  ]
+}

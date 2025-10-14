@@ -1,0 +1,167 @@
+{
+  "type": "record",
+  "name": "AnalyticsEvent",
+  "namespace": "com.ecommerce.analytics",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "AnalyticsEventType",
+        "symbols": ["PAGE_VIEW", "PRODUCT_VIEW", "ADD_TO_CART", "REMOVE_FROM_CART", "PURCHASE", "SEARCH", "CLICK", "CONVERSION", "SESSION_START", "SESSION_END"]
+      },
+      "doc": "Type of analytics event"
+    },
+    {
+      "name": "userId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "User identifier (null for anonymous users)"
+    },
+    {
+      "name": "sessionId",
+      "type": "string",
+      "doc": "Session identifier"
+    },
+    {
+      "name": "page",
+      "type": ["null", {
+        "type": "record",
+        "name": "PageInfo",
+        "fields": [
+          {"name": "url", "type": "string"},
+          {"name": "title", "type": ["null", "string"], "default": null},
+          {"name": "referrer", "type": ["null", "string"], "default": null}
+        ]
+      }],
+      "default": null,
+      "doc": "Page information for page view events"
+    },
+    {
+      "name": "product",
+      "type": ["null", {
+        "type": "record",
+        "name": "ProductInfo",
+        "fields": [
+          {"name": "productId", "type": "string"},
+          {"name": "name", "type": "string"},
+          {"name": "category", "type": ["null", "string"], "default": null},
+          {"name": "price", "type": ["null", "double"], "default": null},
+          {"name": "currency", "type": "string", "default": "USD"}
+        ]
+      }],
+      "default": null,
+      "doc": "Product information for product-related events"
+    },
+    {
+      "name": "search",
+      "type": ["null", {
+        "type": "record",
+        "name": "SearchInfo",
+        "fields": [
+          {"name": "query", "type": "string"},
+          {"name": "resultsCount", "type": "int"},
+          {"name": "filters", "type": ["null", {"type": "map", "values": "string"}], "default": null}
+        ]
+      }],
+      "default": null,
+      "doc": "Search information for search events"
+    },
+    {
+      "name": "purchase",
+      "type": ["null", {
+        "type": "record",
+        "name": "PurchaseInfo",
+        "fields": [
+          {"name": "orderId", "type": "string"},
+          {"name": "totalAmount", "type": "double"},
+          {"name": "currency", "type": "string", "default": "USD"},
+          {"name": "itemCount", "type": "int"},
+          {"name": "paymentMethod", "type": ["null", "string"], "default": null}
+        ]
+      }],
+      "default": null,
+      "doc": "Purchase information for conversion events"
+    },
+    {
+      "name": "device",
+      "type": {
+        "type": "record",
+        "name": "DeviceInfo",
+        "fields": [
+          {"name": "type", "type": ["null", "string"], "default": null},
+          {"name": "os", "type": ["null", "string"], "default": null},
+          {"name": "browser", "type": ["null", "string"], "default": null},
+          {"name": "screenResolution", "type": ["null", "string"], "default": null},
+          {"name": "userAgent", "type": ["null", "string"], "default": null}
+        ]
+      },
+      "doc": "Device and browser information"
+    },
+    {
+      "name": "location",
+      "type": ["null", {
+        "type": "record",
+        "name": "LocationInfo",
+        "fields": [
+          {"name": "country", "type": ["null", "string"], "default": null},
+          {"name": "region", "type": ["null", "string"], "default": null},
+          {"name": "city", "type": ["null", "string"], "default": null},
+          {"name": "ipAddress", "type": ["null", "string"], "default": null}
+        ]
+      }],
+      "default": null,
+      "doc": "Geographic location information"
+    },
+    {
+      "name": "customProperties",
+      "type": ["null", {
+        "type": "map",
+        "values": "string"
+      }],
+      "default": null,
+      "doc": "Custom event properties"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "AnalyticsMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "default": "analytics-service"
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "default": "1.0"
+          },
+          {
+            "name": "environment",
+            "type": "string",
+            "default": "production"
+          }
+        ]
+      },
+      "doc": "Additional metadata about the event"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Event timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "default": 1,
+      "doc": "Schema version for backward compatibility"
+    }
+  ]
+}

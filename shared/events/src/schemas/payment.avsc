@@ -1,0 +1,189 @@
+{
+  "type": "record",
+  "name": "PaymentEvent",
+  "namespace": "com.ecommerce.events.payment",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for the event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "PaymentEventType",
+        "symbols": [
+          "PAYMENT_CREATED",
+          "PAYMENT_PENDING",
+          "PAYMENT_COMPLETED",
+          "PAYMENT_FAILED",
+          "PAYMENT_REFUNDED",
+          "PAYMENT_CANCELLED",
+          "PAYMENT_DISPUTED",
+          "PAYMENT_DISPUTE_RESOLVED"
+        ]
+      },
+      "doc": "Type of payment event"
+    },
+    {
+      "name": "aggregateId",
+      "type": "string",
+      "doc": "Payment ID that this event relates to"
+    },
+    {
+      "name": "aggregateVersion",
+      "type": "long",
+      "doc": "Version of the payment aggregate"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "When the event occurred"
+    },
+    {
+      "name": "correlationId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Correlation ID for tracing related events"
+    },
+    {
+      "name": "causationId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "ID of the event that caused this event"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "EventMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "doc": "Service that generated the event"
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "doc": "Schema version"
+          },
+          {
+            "name": "traceId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Distributed tracing ID"
+          },
+          {
+            "name": "spanId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Distributed tracing span ID"
+          }
+        ]
+      },
+      "doc": "Event metadata"
+    },
+    {
+      "name": "data",
+      "type": {
+        "type": "record",
+        "name": "PaymentEventData",
+        "fields": [
+          {
+            "name": "paymentId",
+            "type": "string",
+            "doc": "Payment identifier"
+          },
+          {
+            "name": "orderId",
+            "type": "string",
+            "doc": "Order identifier"
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "doc": "User who made the payment"
+          },
+          {
+            "name": "amount",
+            "type": "double",
+            "doc": "Payment amount"
+          },
+          {
+            "name": "currency",
+            "type": "string",
+            "doc": "Currency code"
+          },
+          {
+            "name": "status",
+            "type": ["null", {
+              "type": "enum",
+              "name": "PaymentStatus",
+              "symbols": [
+                "PENDING",
+                "COMPLETED",
+                "FAILED",
+                "REFUNDED",
+                "CANCELLED",
+                "DISPUTED"
+              ]
+            }],
+            "default": null,
+            "doc": "Payment status"
+          },
+          {
+            "name": "paymentMethod",
+            "type": ["null", {
+              "type": "enum",
+              "name": "PaymentMethod",
+              "symbols": [
+                "CREDIT_CARD",
+                "DEBIT_CARD",
+                "PAYPAL",
+                "BANK_TRANSFER",
+                "CRYPTO",
+                "GIFT_CARD"
+              ]
+            }],
+            "default": null,
+            "doc": "Payment method used"
+          },
+          {
+            "name": "paymentGateway",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Payment gateway used"
+          },
+          {
+            "name": "transactionId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "External transaction ID"
+          },
+          {
+            "name": "errorCode",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Error code for failed payments"
+          },
+          {
+            "name": "errorMessage",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "Error message for failed payments"
+          },
+          {
+            "name": "previousStatus",
+            "type": ["null", "PaymentStatus"],
+            "default": null,
+            "doc": "Previous payment status for update events"
+          }
+        ]
+      },
+      "doc": "Event-specific data"
+    }
+  ]
+}

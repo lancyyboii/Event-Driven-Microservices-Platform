@@ -1,0 +1,161 @@
+version: '3.8'
+
+services:
+  # Notification Service (Development)
+  notification-service-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: notification-service-dev
+    restart: unless-stopped
+    ports:
+      - "8004:8004"
+      - "9229:9229"  # Debug port
+    environment:
+      - NODE_ENV=development
+      - PORT=8004
+      - DATABASE_URL=postgresql://notification_user:notification_pass@postgres-dev:5432/notification_db
+      - REDIS_URL=redis://redis-dev:6379
+      - RABBITMQ_URL=amqp://rabbitmq_user:rabbitmq_pass@rabbitmq-dev:5672
+      - RABBITMQ_EXCHANGE=microservices.events
+      - RABBITMQ_QUEUE=notification-service.events
+      - JWT_SECRET=dev-jwt-secret-key
+      - SMTP_HOST=mailhog-dev
+      - SMTP_PORT=1025
+      - SMTP_USER=
+      - SMTP_PASS=
+      - SMTP_FROM=noreply@dev.yourapp.com
+      - TWILIO_ACCOUNT_SID=dev-twilio-account-sid
+      - TWILIO_AUTH_TOKEN=dev-twilio-auth-token
+      - TWILIO_PHONE_NUMBER=+1234567890
+      - FCM_SERVER_KEY=dev-fcm-server-key
+      - APNS_KEY_ID=dev-apns-key-id
+      - APNS_TEAM_ID=dev-apns-team-id
+      - APNS_BUNDLE_ID=com.yourapp.mobile.dev
+      - LOG_LEVEL=debug
+      - RATE_LIMIT_WINDOW_MS=60000
+      - RATE_LIMIT_MAX_REQUESTS=1000
+    depends_on:
+      - postgres-dev
+      - redis-dev
+      - rabbitmq-dev
+      - mailhog-dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - notification_logs_dev:/app/logs
+      - notification_uploads_dev:/app/uploads
+    networks:
+      - notification-network-dev
+    command: npm run dev
+
+  # PostgreSQL Database (Development)
+  postgres-dev:
+    image: postgres:15-alpine
+    container_name: notification-postgres-dev
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=notification_db
+      - POSTGRES_USER=notification_user
+      - POSTGRES_PASSWORD=notification_pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - ./scripts/seed-dev.sql:/docker-entrypoint-initdb.d/seed-dev.sql
+    networks:
+      - notification-network-dev
+
+  # Redis Cache (Development)
+  redis-dev:
+    image: redis:7-alpine
+    container_name: notification-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6381:6379"
+    volumes:
+      - redis_data_dev:/data
+    command: redis-server --appendonly yes
+    networks:
+      - notification-network-dev
+
+  # RabbitMQ Message Broker (Development)
+  rabbitmq-dev:
+    image: rabbitmq:3-management-alpine
+    container_name: notification-rabbitmq-dev
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_DEFAULT_USER=rabbitmq_user
+      - RABBITMQ_DEFAULT_PASS=rabbitmq_pass
+      - RABBITMQ_DEFAULT_VHOST=/
+    ports:
+      - "5674:5672"
+      - "15674:15672"
+    volumes:
+      - rabbitmq_data_dev:/var/lib/rabbitmq
+    networks:
+      - notification-network-dev
+
+  # MailHog (Email Testing - Development)
+  mailhog-dev:
+    image: mailhog/mailhog:latest
+    container_name: notification-mailhog-dev
+    restart: unless-stopped
+    ports:
+      - "1027:1025"  # SMTP
+      - "8027:8025"  # Web UI
+    networks:
+      - notification-network-dev
+
+  # pgAdmin (Database Management)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: notification-pgadmin
+    restart: unless-stopped
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@yourapp.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - "5051:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - notification-network-dev
+    depends_on:
+      - postgres-dev
+
+  # Redis Commander (Redis Management)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: notification-redis-commander
+    restart: unless-stopped
+    environment:
+      - REDIS_HOSTS=local:redis-dev:6379
+    ports:
+      - "8082:8081"
+    networks:
+      - notification-network-dev
+    depends_on:
+      - redis-dev
+
+volumes:
+  postgres_data_dev:
+    driver: local
+  redis_data_dev:
+    driver: local
+  rabbitmq_data_dev:
+    driver: local
+  pgadmin_data:
+    driver: local
+  notification_logs_dev:
+    driver: local
+  notification_uploads_dev:
+    driver: local
+
+networks:
+  notification-network-dev:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16

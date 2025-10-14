@@ -1,0 +1,74 @@
+{
+  "type": "record",
+  "name": "UserEvent",
+  "namespace": "com.ecommerce.users",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "UserEventType",
+        "symbols": ["USER_CREATED", "USER_UPDATED", "USER_DELETED", "USER_LOGIN", "USER_LOGOUT"]
+      },
+      "doc": "Type of user event"
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "Unique identifier for the user"
+    },
+    {
+      "name": "email",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "User email address"
+    },
+    {
+      "name": "name",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "User full name"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "UserMetadata",
+        "fields": [
+          {
+            "name": "ipAddress",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "userAgent",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "default": "user-service"
+          }
+        ]
+      },
+      "doc": "Additional metadata about the event"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Event timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "default": 1,
+      "doc": "Schema version for backward compatibility"
+    }
+  ]
+}

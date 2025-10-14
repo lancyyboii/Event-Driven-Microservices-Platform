@@ -1,0 +1,141 @@
+{
+  "type": "record",
+  "name": "OrderEvent",
+  "namespace": "com.ecommerce.orders",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "OrderEventType",
+        "symbols": ["ORDER_PLACED", "ORDER_CONFIRMED", "ORDER_CANCELLED", "ORDER_SHIPPED", "ORDER_DELIVERED", "ORDER_RETURNED"]
+      },
+      "doc": "Type of order event"
+    },
+    {
+      "name": "orderId",
+      "type": "string",
+      "doc": "Unique identifier for the order"
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "Unique identifier for the user who placed the order"
+    },
+    {
+      "name": "items",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "OrderItem",
+          "fields": [
+            {
+              "name": "productId",
+              "type": "string",
+              "doc": "Product identifier"
+            },
+            {
+              "name": "productName",
+              "type": "string",
+              "doc": "Product name at time of order"
+            },
+            {
+              "name": "quantity",
+              "type": "int",
+              "doc": "Quantity ordered"
+            },
+            {
+              "name": "unitPrice",
+              "type": "double",
+              "doc": "Price per unit at time of order"
+            },
+            {
+              "name": "totalPrice",
+              "type": "double",
+              "doc": "Total price for this item (quantity * unitPrice)"
+            }
+          ]
+        }
+      },
+      "doc": "List of items in the order"
+    },
+    {
+      "name": "totalAmount",
+      "type": "double",
+      "doc": "Total order amount"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "default": "USD",
+      "doc": "Currency code"
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "OrderStatus",
+        "symbols": ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "RETURNED"]
+      },
+      "doc": "Current order status"
+    },
+    {
+      "name": "shippingAddress",
+      "type": ["null", {
+        "type": "record",
+        "name": "Address",
+        "fields": [
+          {"name": "street", "type": "string"},
+          {"name": "city", "type": "string"},
+          {"name": "state", "type": "string"},
+          {"name": "zipCode", "type": "string"},
+          {"name": "country", "type": "string"}
+        ]
+      }],
+      "default": null,
+      "doc": "Shipping address for the order"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "OrderMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "default": "order-service"
+          },
+          {
+            "name": "correlationId",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "sagaId",
+            "type": ["null", "string"],
+            "default": null
+          }
+        ]
+      },
+      "doc": "Additional metadata about the event"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Event timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "default": 1,
+      "doc": "Schema version for backward compatibility"
+    }
+  ]
+}

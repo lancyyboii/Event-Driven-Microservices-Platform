@@ -1,0 +1,47 @@
+FROM node:18-alpine
+
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Create app directory
+WORKDIR /app
+
+# Create a non-root user
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 notificationservice
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies (including dev dependencies)
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Create necessary directories
+RUN mkdir -p /app/logs && chown -R notificationservice:nodejs /app/logs
+RUN mkdir -p /app/uploads && chown -R notificationservice:nodejs /app/uploads
+RUN mkdir -p /app/dist && chown -R notificationservice:nodejs /app/dist
+
+# Change ownership of the app directory
+RUN chown -R notificationservice:nodejs /app
+
+# Switch to non-root user
+USER notificationservice
+
+# Expose the port the app runs on
+EXPOSE 3002
+
+# Expose debug port
+EXPOSE 9229
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3002/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
+
+# Use dumb-init to handle signals properly
+ENTRYPOINT ["dumb-init", "--"]
+
+# Start the application in development mode with debugging
+CMD ["npm", "run", "dev:debug"]

@@ -1,0 +1,96 @@
+groups:
+  - name: microservices_recording_rules
+    interval: 30s
+    rules:
+      # HTTP request rate per service
+      - record: microservice:http_requests:rate5m
+        expr: sum(rate(http_requests_total[5m])) by (service, method, status)
+
+      # HTTP request duration percentiles
+      - record: microservice:http_request_duration:p95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (service, le))
+
+      - record: microservice:http_request_duration:p99
+        expr: histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (service, le))
+
+      # Error rate per service
+      - record: microservice:http_requests:error_rate5m
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) by (service) / sum(rate(http_requests_total[5m])) by (service)
+
+      # Database connection pool metrics
+      - record: microservice:db_connections:active
+        expr: sum(db_connections_active) by (service, database)
+
+      - record: microservice:db_connections:idle
+        expr: sum(db_connections_idle) by (service, database)
+
+      # Kafka metrics
+      - record: kafka:consumer_lag:total
+        expr: sum(kafka_consumer_lag_sum) by (topic, partition, consumer_group)
+
+      - record: kafka:messages:rate5m
+        expr: sum(rate(kafka_messages_consumed_total[5m])) by (topic, partition)
+
+      # Memory usage per service
+      - record: microservice:memory:usage_bytes
+        expr: sum(process_resident_memory_bytes) by (service)
+
+      # CPU usage per service
+      - record: microservice:cpu:usage_rate5m
+        expr: sum(rate(process_cpu_seconds_total[5m])) by (service)
+
+      # GraphQL metrics
+      - record: graphql:operations:rate5m
+        expr: sum(rate(graphql_operations_total[5m])) by (service, operation_name, operation_type)
+
+      - record: graphql:operations:error_rate5m
+        expr: sum(rate(graphql_operations_total{status="error"}[5m])) by (service, operation_name) / sum(rate(graphql_operations_total[5m])) by (service, operation_name)
+
+  - name: business_metrics
+    interval: 60s
+    rules:
+      # Order metrics
+      - record: business:orders:rate1h
+        expr: sum(rate(orders_created_total[1h]))
+
+      - record: business:orders:value1h
+        expr: sum(rate(order_value_total[1h]))
+
+      # User metrics
+      - record: business:users:active_1h
+        expr: count(increase(user_activity_total[1h]) > 0)
+
+      # Product metrics
+      - record: business:products:views_rate1h
+        expr: sum(rate(product_views_total[1h])) by (product_id)
+
+      # Payment metrics
+      - record: business:payments:success_rate5m
+        expr: sum(rate(payments_total{status="success"}[5m])) / sum(rate(payments_total[5m]))
+
+      - record: business:payments:failure_rate5m
+        expr: sum(rate(payments_total{status="failed"}[5m])) / sum(rate(payments_total[5m]))
+
+  - name: infrastructure_metrics
+    interval: 30s
+    rules:
+      # Overall system health
+      - record: system:services:up
+        expr: up
+
+      - record: system:services:down
+        expr: count(up == 0)
+
+      # Resource utilization
+      - record: system:memory:utilization
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100
+
+      - record: system:cpu:utilization
+        expr: 100 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+      # Network metrics
+      - record: system:network:bytes_received_rate5m
+        expr: sum(rate(node_network_receive_bytes_total[5m])) by (instance, device)
+
+      - record: system:network:bytes_transmitted_rate5m
+        expr: sum(rate(node_network_transmit_bytes_total[5m])) by (instance, device)

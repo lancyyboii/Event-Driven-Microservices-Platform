@@ -1,0 +1,138 @@
+{
+  "type": "record",
+  "name": "ProductEvent",
+  "namespace": "com.ecommerce.products",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "ProductEventType",
+        "symbols": ["PRODUCT_CREATED", "PRODUCT_UPDATED", "PRODUCT_DELETED", "INVENTORY_UPDATED", "PRICE_CHANGED", "PRODUCT_VIEWED"]
+      },
+      "doc": "Type of product event"
+    },
+    {
+      "name": "productId",
+      "type": "string",
+      "doc": "Unique identifier for the product"
+    },
+    {
+      "name": "name",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Product name"
+    },
+    {
+      "name": "description",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Product description"
+    },
+    {
+      "name": "category",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Product category"
+    },
+    {
+      "name": "price",
+      "type": ["null", "double"],
+      "default": null,
+      "doc": "Current product price"
+    },
+    {
+      "name": "previousPrice",
+      "type": ["null", "double"],
+      "default": null,
+      "doc": "Previous price (for price change events)"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "default": "USD",
+      "doc": "Currency code"
+    },
+    {
+      "name": "inventory",
+      "type": ["null", {
+        "type": "record",
+        "name": "InventoryInfo",
+        "fields": [
+          {"name": "quantity", "type": "int"},
+          {"name": "reserved", "type": "int", "default": 0},
+          {"name": "available", "type": "int"},
+          {"name": "lowStockThreshold", "type": "int", "default": 10}
+        ]
+      }],
+      "default": null,
+      "doc": "Inventory information"
+    },
+    {
+      "name": "attributes",
+      "type": ["null", {
+        "type": "map",
+        "values": "string"
+      }],
+      "default": null,
+      "doc": "Product attributes (color, size, etc.)"
+    },
+    {
+      "name": "tags",
+      "type": ["null", {
+        "type": "array",
+        "items": "string"
+      }],
+      "default": null,
+      "doc": "Product tags for search and categorization"
+    },
+    {
+      "name": "isActive",
+      "type": "boolean",
+      "default": true,
+      "doc": "Whether the product is active/available"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "ProductMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "default": "product-service"
+          },
+          {
+            "name": "userId",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "User who triggered the event (for view events)"
+          },
+          {
+            "name": "sessionId",
+            "type": ["null", "string"],
+            "default": null
+          }
+        ]
+      },
+      "doc": "Additional metadata about the event"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Event timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "default": 1,
+      "doc": "Schema version for backward compatibility"
+    }
+  ]
+}

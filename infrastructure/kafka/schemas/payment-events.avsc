@@ -1,0 +1,132 @@
+{
+  "type": "record",
+  "name": "PaymentEvent",
+  "namespace": "com.ecommerce.payments",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "PaymentEventType",
+        "symbols": ["PAYMENT_INITIATED", "PAYMENT_PROCESSED", "PAYMENT_FAILED", "PAYMENT_REFUNDED", "PAYMENT_CANCELLED"]
+      },
+      "doc": "Type of payment event"
+    },
+    {
+      "name": "paymentId",
+      "type": "string",
+      "doc": "Unique identifier for the payment"
+    },
+    {
+      "name": "orderId",
+      "type": "string",
+      "doc": "Associated order identifier"
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "User who made the payment"
+    },
+    {
+      "name": "amount",
+      "type": "double",
+      "doc": "Payment amount"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "default": "USD",
+      "doc": "Currency code"
+    },
+    {
+      "name": "paymentMethod",
+      "type": {
+        "type": "enum",
+        "name": "PaymentMethod",
+        "symbols": ["CREDIT_CARD", "DEBIT_CARD", "PAYPAL", "BANK_TRANSFER", "CRYPTO", "CASH"]
+      },
+      "doc": "Payment method used"
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "PaymentStatus",
+        "symbols": ["PENDING", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED", "REFUNDED"]
+      },
+      "doc": "Payment status"
+    },
+    {
+      "name": "transactionId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "External transaction ID from payment processor"
+    },
+    {
+      "name": "failureReason",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Reason for payment failure if applicable"
+    },
+    {
+      "name": "processorResponse",
+      "type": ["null", {
+        "type": "record",
+        "name": "ProcessorResponse",
+        "fields": [
+          {"name": "code", "type": "string"},
+          {"name": "message", "type": "string"},
+          {"name": "processorId", "type": "string"}
+        ]
+      }],
+      "default": null,
+      "doc": "Response from payment processor"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "PaymentMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "default": "payment-service"
+          },
+          {
+            "name": "correlationId",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "sagaId",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "retryCount",
+            "type": "int",
+            "default": 0
+          }
+        ]
+      },
+      "doc": "Additional metadata about the event"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Event timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "default": 1,
+      "doc": "Schema version for backward compatibility"
+    }
+  ]
+}

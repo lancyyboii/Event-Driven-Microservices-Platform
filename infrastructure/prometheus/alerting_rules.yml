@@ -1,0 +1,169 @@
+groups:
+  - name: microservices_alerts
+    rules:
+      # Service availability alerts
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Service {{ $labels.job }} has been down for more than 1 minute."
+
+      # High error rate alerts
+      - alert: HighErrorRate
+        expr: microservice:http_requests:error_rate5m > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on {{ $labels.service }}"
+          description: "Error rate is {{ $value | humanizePercentage }} on {{ $labels.service }}"
+
+      - alert: CriticalErrorRate
+        expr: microservice:http_requests:error_rate5m > 0.2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical error rate on {{ $labels.service }}"
+          description: "Error rate is {{ $value | humanizePercentage }} on {{ $labels.service }}"
+
+      # Response time alerts
+      - alert: HighResponseTime
+        expr: microservice:http_request_duration:p95 > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time on {{ $labels.service }}"
+          description: "95th percentile response time is {{ $value }}s on {{ $labels.service }}"
+
+      - alert: VeryHighResponseTime
+        expr: microservice:http_request_duration:p95 > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Very high response time on {{ $labels.service }}"
+          description: "95th percentile response time is {{ $value }}s on {{ $labels.service }}"
+
+      # Memory usage alerts
+      - alert: HighMemoryUsage
+        expr: microservice:memory:usage_bytes > 1e9  # 1GB
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.service }}"
+          description: "Memory usage is {{ $value | humanize1024 }} on {{ $labels.service }}"
+
+      - alert: CriticalMemoryUsage
+        expr: microservice:memory:usage_bytes > 2e9  # 2GB
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical memory usage on {{ $labels.service }}"
+          description: "Memory usage is {{ $value | humanize1024 }} on {{ $labels.service }}"
+
+  - name: infrastructure_alerts
+    rules:
+      # Database alerts
+      - alert: DatabaseConnectionPoolExhausted
+        expr: microservice:db_connections:active / (microservice:db_connections:active + microservice:db_connections:idle) > 0.9
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection pool nearly exhausted for {{ $labels.service }}"
+          description: "Connection pool utilization is {{ $value | humanizePercentage }} for {{ $labels.service }}"
+
+      # Kafka alerts
+      - alert: KafkaConsumerLag
+        expr: kafka:consumer_lag:total > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Kafka consumer lag"
+          description: "Consumer lag is {{ $value }} messages for topic {{ $labels.topic }}, partition {{ $labels.partition }}"
+
+      - alert: KafkaConsumerLagCritical
+        expr: kafka:consumer_lag:total > 10000
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical Kafka consumer lag"
+          description: "Consumer lag is {{ $value }} messages for topic {{ $labels.topic }}, partition {{ $labels.partition }}"
+
+      # System resource alerts
+      - alert: HighCPUUsage
+        expr: system:cpu:utilization > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: HighMemoryUsage
+        expr: system:memory:utilization > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: CriticalMemoryUsage
+        expr: system:memory:utilization > 95
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical memory usage"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance }}"
+
+  - name: business_alerts
+    rules:
+      # Payment alerts
+      - alert: HighPaymentFailureRate
+        expr: business:payments:failure_rate5m > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High payment failure rate"
+          description: "Payment failure rate is {{ $value | humanizePercentage }}"
+
+      - alert: CriticalPaymentFailureRate
+        expr: business:payments:failure_rate5m > 0.2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical payment failure rate"
+          description: "Payment failure rate is {{ $value | humanizePercentage }}"
+
+      # Order processing alerts
+      - alert: LowOrderRate
+        expr: business:orders:rate1h < 1
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low order rate"
+          description: "Order rate is {{ $value }} orders per hour"
+
+      # GraphQL alerts
+      - alert: HighGraphQLErrorRate
+        expr: graphql:operations:error_rate5m > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High GraphQL error rate on {{ $labels.service }}"
+          description: "GraphQL error rate is {{ $value | humanizePercentage }} for operation {{ $labels.operation_name }}"

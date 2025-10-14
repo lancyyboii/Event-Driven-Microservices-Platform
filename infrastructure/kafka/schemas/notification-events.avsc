@@ -1,0 +1,163 @@
+{
+  "type": "record",
+  "name": "NotificationEvent",
+  "namespace": "com.ecommerce.notifications",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "NotificationEventType",
+        "symbols": ["NOTIFICATION_REQUESTED", "NOTIFICATION_SENT", "NOTIFICATION_FAILED", "NOTIFICATION_DELIVERED", "NOTIFICATION_OPENED"]
+      },
+      "doc": "Type of notification event"
+    },
+    {
+      "name": "notificationId",
+      "type": "string",
+      "doc": "Unique identifier for the notification"
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "Target user for the notification"
+    },
+    {
+      "name": "channel",
+      "type": {
+        "type": "enum",
+        "name": "NotificationChannel",
+        "symbols": ["EMAIL", "SMS", "PUSH", "IN_APP", "WEBHOOK"]
+      },
+      "doc": "Notification delivery channel"
+    },
+    {
+      "name": "template",
+      "type": "string",
+      "doc": "Notification template identifier"
+    },
+    {
+      "name": "subject",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Notification subject (for email)"
+    },
+    {
+      "name": "content",
+      "type": "string",
+      "doc": "Notification content/message"
+    },
+    {
+      "name": "recipient",
+      "type": {
+        "type": "record",
+        "name": "Recipient",
+        "fields": [
+          {"name": "email", "type": ["null", "string"], "default": null},
+          {"name": "phone", "type": ["null", "string"], "default": null},
+          {"name": "deviceToken", "type": ["null", "string"], "default": null},
+          {"name": "webhookUrl", "type": ["null", "string"], "default": null}
+        ]
+      },
+      "doc": "Recipient contact information"
+    },
+    {
+      "name": "priority",
+      "type": {
+        "type": "enum",
+        "name": "NotificationPriority",
+        "symbols": ["LOW", "NORMAL", "HIGH", "URGENT"]
+      },
+      "default": "NORMAL",
+      "doc": "Notification priority level"
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "NotificationStatus",
+        "symbols": ["PENDING", "PROCESSING", "SENT", "DELIVERED", "FAILED", "CANCELLED"]
+      },
+      "doc": "Current notification status"
+    },
+    {
+      "name": "scheduledAt",
+      "type": ["null", "long"],
+      "default": null,
+      "doc": "Scheduled delivery time (null for immediate)"
+    },
+    {
+      "name": "sentAt",
+      "type": ["null", "long"],
+      "default": null,
+      "doc": "Actual sent timestamp"
+    },
+    {
+      "name": "deliveredAt",
+      "type": ["null", "long"],
+      "default": null,
+      "doc": "Delivery confirmation timestamp"
+    },
+    {
+      "name": "failureReason",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Reason for failure if applicable"
+    },
+    {
+      "name": "retryCount",
+      "type": "int",
+      "default": 0,
+      "doc": "Number of retry attempts"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "record",
+        "name": "NotificationMetadata",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string",
+            "default": "notification-service"
+          },
+          {
+            "name": "correlationId",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "campaignId",
+            "type": ["null", "string"],
+            "default": null
+          },
+          {
+            "name": "tags",
+            "type": ["null", {
+              "type": "array",
+              "items": "string"
+            }],
+            "default": null
+          }
+        ]
+      },
+      "doc": "Additional metadata about the event"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Event timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "default": 1,
+      "doc": "Schema version for backward compatibility"
+    }
+  ]
+}
